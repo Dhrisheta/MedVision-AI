@@ -47,6 +47,107 @@ export interface HeatmapRegion {
   label: string;
 }
 
+export type AbcdeAnalysisAsymmetry = {
+  /** Asymmetry score 0-10 (10 = highly asymmetric) */
+  score: number;
+  description: string;
+};
+
+export type AbcdeAnalysisBorder = {
+  /** Border irregularity score 0-10 (10 = highly irregular) */
+  score: number;
+  description: string;
+};
+
+export type AbcdeAnalysisColor = {
+  /** Color variation score 0-10 (10 = many colors) */
+  score: number;
+  description: string;
+  colorsPresent: string[];
+};
+
+export type AbcdeAnalysisDiameter = {
+  /**
+   * Estimated diameter in mm if determinable
+   * @nullable
+   */
+  estimatedMm: number | null;
+  description: string;
+  concerningSize: boolean;
+};
+
+export type AbcdeAnalysisEvolution = {
+  riskIndicators: string[];
+  description: string;
+};
+
+/**
+ * ABCDE dermoscopy criteria for lesion evaluation
+ */
+export interface AbcdeAnalysis {
+  asymmetry: AbcdeAnalysisAsymmetry;
+  border: AbcdeAnalysisBorder;
+  color: AbcdeAnalysisColor;
+  diameter: AbcdeAnalysisDiameter;
+  evolution: AbcdeAnalysisEvolution;
+  /** Total ABCDE risk score 0-50 */
+  totalScore: number;
+  /** Clinical interpretation of the ABCDE total score */
+  interpretation: string;
+}
+
+export interface ColorSwatch {
+  /** Color name (e.g. "red", "dark brown", "pink") */
+  color: string;
+  /** Approximate hex color code */
+  hexApprox: string;
+  /** Percentage of image area 0-100 */
+  percentage: number;
+  /** Clinical significance of this color in the context */
+  clinicalMeaning: string;
+}
+
+/**
+ * Color distribution analysis of the lesion/area
+ */
+export interface ColorProfile {
+  dominantColors: ColorSwatch[];
+  /** Color uniformity score 0-100 (100 = perfectly uniform) */
+  uniformity: number;
+  /** Clinical interpretation of the color distribution */
+  clinicalColorSummary: string;
+}
+
+/**
+ * Surface texture characteristics of the lesion/area
+ */
+export interface TextureAnalysis {
+  /** Primary texture type: smooth | rough | scaly | nodular | ulcerated | vesicular | papular | plaquelike | crusted | warty */
+  primaryTexture: string;
+  /** Roughness score 0-100 (100 = very rough) */
+  roughnessScore: number;
+  /** List of observed surface features */
+  surfaceFeatures: string[];
+  /** Clinical significance of the texture findings */
+  clinicalInterpretation: string;
+}
+
+/**
+ * Symmetry assessment of the lesion/area
+ */
+export interface SymmetryAnalysis {
+  /** Horizontal axis symmetry score 0-100 (100 = perfect) */
+  horizontalSymmetry: number;
+  /** Vertical axis symmetry score 0-100 (100 = perfect) */
+  verticalSymmetry: number;
+  /** Overall symmetry score 0-100 */
+  overallSymmetry: number;
+  /** Clinical interpretation of symmetry */
+  interpretation: string;
+  /** Whether asymmetry level is clinically concerning */
+  isConcerning: boolean;
+}
+
 export interface AnalysisResult {
   id: number;
   bodyPart: string;
@@ -64,6 +165,10 @@ export interface AnalysisResult {
    * @nullable
    */
   conversationId: number | null;
+  abcdeAnalysis?: AbcdeAnalysis;
+  colorProfile?: ColorProfile;
+  textureAnalysis?: TextureAnalysis;
+  symmetryAnalysis?: SymmetryAnalysis;
   createdAt: string;
 }
 

@@ -59,6 +59,106 @@ export const AnalyzeImageResponse = zod.object({
     .number()
     .nullable()
     .describe("Associated chatbot conversation ID"),
+  abcdeAnalysis: zod
+    .object({
+      asymmetry: zod.object({
+        score: zod
+          .number()
+          .describe("Asymmetry score 0-10 (10 = highly asymmetric)"),
+        description: zod.string(),
+      }),
+      border: zod.object({
+        score: zod
+          .number()
+          .describe("Border irregularity score 0-10 (10 = highly irregular)"),
+        description: zod.string(),
+      }),
+      color: zod.object({
+        score: zod
+          .number()
+          .describe("Color variation score 0-10 (10 = many colors)"),
+        description: zod.string(),
+        colorsPresent: zod.array(zod.string()),
+      }),
+      diameter: zod.object({
+        estimatedMm: zod
+          .number()
+          .nullable()
+          .describe("Estimated diameter in mm if determinable"),
+        description: zod.string(),
+        concerningSize: zod.boolean(),
+      }),
+      evolution: zod.object({
+        riskIndicators: zod.array(zod.string()),
+        description: zod.string(),
+      }),
+      totalScore: zod.number().describe("Total ABCDE risk score 0-50"),
+      interpretation: zod
+        .string()
+        .describe("Clinical interpretation of the ABCDE total score"),
+    })
+    .optional()
+    .describe("ABCDE dermoscopy criteria for lesion evaluation"),
+  colorProfile: zod
+    .object({
+      dominantColors: zod.array(
+        zod.object({
+          color: zod
+            .string()
+            .describe('Color name (e.g. \"red\", \"dark brown\", \"pink\")'),
+          hexApprox: zod.string().describe("Approximate hex color code"),
+          percentage: zod.number().describe("Percentage of image area 0-100"),
+          clinicalMeaning: zod
+            .string()
+            .describe("Clinical significance of this color in the context"),
+        }),
+      ),
+      uniformity: zod
+        .number()
+        .describe("Color uniformity score 0-100 (100 = perfectly uniform)"),
+      clinicalColorSummary: zod
+        .string()
+        .describe("Clinical interpretation of the color distribution"),
+    })
+    .optional()
+    .describe("Color distribution analysis of the lesion\/area"),
+  textureAnalysis: zod
+    .object({
+      primaryTexture: zod
+        .string()
+        .describe(
+          "Primary texture type: smooth | rough | scaly | nodular | ulcerated | vesicular | papular | plaquelike | crusted | warty",
+        ),
+      roughnessScore: zod
+        .number()
+        .describe("Roughness score 0-100 (100 = very rough)"),
+      surfaceFeatures: zod
+        .array(zod.string())
+        .describe("List of observed surface features"),
+      clinicalInterpretation: zod
+        .string()
+        .describe("Clinical significance of the texture findings"),
+    })
+    .optional()
+    .describe("Surface texture characteristics of the lesion\/area"),
+  symmetryAnalysis: zod
+    .object({
+      horizontalSymmetry: zod
+        .number()
+        .describe("Horizontal axis symmetry score 0-100 (100 = perfect)"),
+      verticalSymmetry: zod
+        .number()
+        .describe("Vertical axis symmetry score 0-100 (100 = perfect)"),
+      overallSymmetry: zod.number().describe("Overall symmetry score 0-100"),
+      interpretation: zod
+        .string()
+        .describe("Clinical interpretation of symmetry"),
+      isConcerning: zod
+        .boolean()
+        .describe("Whether asymmetry level is clinically concerning"),
+    })
+    .optional()
+    .describe("Symmetry assessment of the lesion\/area"),
   createdAt: zod.coerce.date(),
 });
 
@@ -115,6 +215,106 @@ export const GetAnalysisResponse = zod.object({
     .number()
     .nullable()
     .describe("Associated chatbot conversation ID"),
+  abcdeAnalysis: zod
+    .object({
+      asymmetry: zod.object({
+        score: zod
+          .number()
+          .describe("Asymmetry score 0-10 (10 = highly asymmetric)"),
+        description: zod.string(),
+      }),
+      border: zod.object({
+        score: zod
+          .number()
+          .describe("Border irregularity score 0-10 (10 = highly irregular)"),
+        description: zod.string(),
+      }),
+      color: zod.object({
+        score: zod
+          .number()
+          .describe("Color variation score 0-10 (10 = many colors)"),
+        description: zod.string(),
+        colorsPresent: zod.array(zod.string()),
+      }),
+      diameter: zod.object({
+        estimatedMm: zod
+          .number()
+          .nullable()
+          .describe("Estimated diameter in mm if determinable"),
+        description: zod.string(),
+        concerningSize: zod.boolean(),
+      }),
+      evolution: zod.object({
+        riskIndicators: zod.array(zod.string()),
+        description: zod.string(),
+      }),
+      totalScore: zod.number().describe("Total ABCDE risk score 0-50"),
+      interpretation: zod
+        .string()
+        .describe("Clinical interpretation of the ABCDE total score"),
+    })
+    .optional()
+    .describe("ABCDE dermoscopy criteria for lesion evaluation"),
+  colorProfile: zod
+    .object({
+      dominantColors: zod.array(
+        zod.object({
+          color: zod
+            .string()
+            .describe('Color name (e.g. \"red\", \"dark brown\", \"pink\")'),
+          hexApprox: zod.string().describe("Approximate hex color code"),
+          percentage: zod.number().describe("Percentage of image area 0-100"),
+          clinicalMeaning: zod
+            .string()
+            .describe("Clinical significance of this color in the context"),
+        }),
+      ),
+      uniformity: zod
+        .number()
+        .describe("Color uniformity score 0-100 (100 = perfectly uniform)"),
+      clinicalColorSummary: zod
+        .string()
+        .describe("Clinical interpretation of the color distribution"),
+    })
+    .optional()
+    .describe("Color distribution analysis of the lesion\/area"),
+  textureAnalysis: zod
+    .object({
+      primaryTexture: zod
+        .string()
+        .describe(
+          "Primary texture type: smooth | rough | scaly | nodular | ulcerated | vesicular | papular | plaquelike | crusted | warty",
+        ),
+      roughnessScore: zod
+        .number()
+        .describe("Roughness score 0-100 (100 = very rough)"),
+      surfaceFeatures: zod
+        .array(zod.string())
+        .describe("List of observed surface features"),
+      clinicalInterpretation: zod
+        .string()
+        .describe("Clinical significance of the texture findings"),
+    })
+    .optional()
+    .describe("Surface texture characteristics of the lesion\/area"),
+  symmetryAnalysis: zod
+    .object({
+      horizontalSymmetry: zod
+        .number()
+        .describe("Horizontal axis symmetry score 0-100 (100 = perfect)"),
+      verticalSymmetry: zod
+        .number()
+        .describe("Vertical axis symmetry score 0-100 (100 = perfect)"),
+      overallSymmetry: zod.number().describe("Overall symmetry score 0-100"),
+      interpretation: zod
+        .string()
+        .describe("Clinical interpretation of symmetry"),
+      isConcerning: zod
+        .boolean()
+        .describe("Whether asymmetry level is clinically concerning"),
+    })
+    .optional()
+    .describe("Symmetry assessment of the lesion\/area"),
   createdAt: zod.coerce.date(),
 });
 

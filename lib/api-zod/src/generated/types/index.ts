@@ -6,12 +6,20 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./abcdeAnalysis";
+export * from "./abcdeAnalysisAsymmetry";
+export * from "./abcdeAnalysisBorder";
+export * from "./abcdeAnalysisColor";
+export * from "./abcdeAnalysisDiameter";
+export * from "./abcdeAnalysisEvolution";
 export * from "./analysisResult";
 export * from "./analysisStats";
 export * from "./analysisStatsByBodyPart";
 export * from "./analysisStatsByRisk";
 export * from "./analysisSummary";
 export * from "./analyzeImageBody";
+export * from "./colorProfile";
+export * from "./colorSwatch";
 export * from "./createOpenaiConversationBody";
 export * from "./detectedCondition";
 export * from "./errorResponse";
@@ -25,3 +33,5 @@ export * from "./openaiConversationWithMessages";
 export * from "./openaiError";
 export * from "./openaiMessage";
 export * from "./sendOpenaiMessageBody";
+export * from "./symmetryAnalysis";
+export * from "./textureAnalysis";

@@ -5,8 +5,12 @@
  * MedVision AI API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { AbcdeAnalysis } from "./abcdeAnalysis";
+import type { ColorProfile } from "./colorProfile";
 import type { DetectedCondition } from "./detectedCondition";
 import type { HeatmapRegion } from "./heatmapRegion";
+import type { SymmetryAnalysis } from "./symmetryAnalysis";
+import type { TextureAnalysis } from "./textureAnalysis";
 
 export interface AnalysisResult {
   id: number;
@@ -25,5 +29,9 @@ export interface AnalysisResult {
    * @nullable
    */
   conversationId: number | null;
+  abcdeAnalysis?: AbcdeAnalysis;
+  colorProfile?: ColorProfile;
+  textureAnalysis?: TextureAnalysis;
+  symmetryAnalysis?: SymmetryAnalysis;
   createdAt: Date;
 }

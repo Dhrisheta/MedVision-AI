@@ -344,6 +344,144 @@ components:
         - intensity
         - label
 
+    AbcdeAnalysis:
+      type: object
+      description: ABCDE dermoscopy criteria for lesion evaluation
+      properties:
+        asymmetry:
+          type: object
+          properties:
+            score:
+              type: number
+              description: Asymmetry score 0-10 (10 = highly asymmetric)
+            description:
+              type: string
+          required: [score, description]
+        border:
+          type: object
+          properties:
+            score:
+              type: number
+              description: Border irregularity score 0-10 (10 = highly irregular)
+            description:
+              type: string
+          required: [score, description]
+        color:
+          type: object
+          properties:
+            score:
+              type: number
+              description: Color variation score 0-10 (10 = many colors)
+            description:
+              type: string
+            colorsPresent:
+              type: array
+              items:
+                type: string
+          required: [score, description, colorsPresent]
+        diameter:
+          type: object
+          properties:
+            estimatedMm:
+              type: ["number", "null"]
+              description: Estimated diameter in mm if determinable
+            description:
+              type: string
+            concerningSize:
+              type: boolean
+          required: [estimatedMm, description, concerningSize]
+        evolution:
+          type: object
+          properties:
+            riskIndicators:
+              type: array
+              items:
+                type: string
+            description:
+              type: string
+          required: [riskIndicators, description]
+        totalScore:
+          type: number
+          description: Total ABCDE risk score 0-50
+        interpretation:
+          type: string
+          description: Clinical interpretation of the ABCDE total score
+      required: [asymmetry, border, color, diameter, evolution, totalScore, interpretation]
+
+    ColorSwatch:
+      type: object
+      properties:
+        color:
+          type: string
+          description: Color name (e.g. "red", "dark brown", "pink")
+        hexApprox:
+          type: string
+          description: Approximate hex color code
+        percentage:
+          type: number
+          description: Percentage of image area 0-100
+        clinicalMeaning:
+          type: string
+          description: Clinical significance of this color in the context
+      required: [color, hexApprox, percentage, clinicalMeaning]
+
+    ColorProfile:
+      type: object
+      description: Color distribution analysis of the lesion/area
+      properties:
+        dominantColors:
+          type: array
+          items:
+            $ref: "#/components/schemas/ColorSwatch"
+        uniformity:
+          type: number
+          description: Color uniformity score 0-100 (100 = perfectly uniform)
+        clinicalColorSummary:
+          type: string
+          description: Clinical interpretation of the color distribution
+      required: [dominantColors, uniformity, clinicalColorSummary]
+
+    TextureAnalysis:
+      type: object
+      description: Surface texture characteristics of the lesion/area
+      properties:
+        primaryTexture:
+          type: string
+          description: "Primary texture type: smooth | rough | scaly | nodular | ulcerated | vesicular | papular | plaquelike | crusted | warty"
+        roughnessScore:
+          type: number
+          description: Roughness score 0-100 (100 = very rough)
+        surfaceFeatures:
+          type: array
+          items:
+            type: string
+          description: List of observed surface features
+        clinicalInterpretation:
+          type: string
+          description: Clinical significance of the texture findings
+      required: [primaryTexture, roughnessScore, surfaceFeatures, clinicalInterpretation]
+
+    SymmetryAnalysis:
+      type: object
+      description: Symmetry assessment of the lesion/area
+      properties:
+        horizontalSymmetry:
+          type: number
+          description: Horizontal axis symmetry score 0-100 (100 = perfect)
+        verticalSymmetry:
+          type: number
+          description: Vertical axis symmetry score 0-100 (100 = perfect)
+        overallSymmetry:
+          type: number
+          description: Overall symmetry score 0-100
+        interpretation:
+          type: string
+          description: Clinical interpretation of symmetry
+        isConcerning:
+          type: boolean
+          description: Whether asymmetry level is clinically concerning
+      required: [horizontalSymmetry, verticalSymmetry, overallSymmetry, interpretation, isConcerning]
+
     AnalysisResult:
       type: object
       properties:
@@ -376,6 +514,14 @@ components:
         conversationId:
           type: ["integer", "null"]
           description: Associated chatbot conversation ID
+        abcdeAnalysis:
+          $ref: "#/components/schemas/AbcdeAnalysis"
+        colorProfile:
+          $ref: "#/components/schemas/ColorProfile"
+        textureAnalysis:
+          $ref: "#/components/schemas/TextureAnalysis"
+        symmetryAnalysis:
+          $ref: "#/components/schemas/SymmetryAnalysis"
         createdAt:
           type: string
           format: date-time

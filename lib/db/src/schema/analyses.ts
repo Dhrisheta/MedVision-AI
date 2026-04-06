@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, real, jsonb, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, jsonb, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -13,6 +13,10 @@ export const analysesTable = pgTable("analyses", {
   heatmapRegions: jsonb("heatmap_regions").notNull(),
   actionableSteps: jsonb("actionable_steps").notNull(),
   conversationId: integer("conversation_id"),
+  abcdeAnalysis: jsonb("abcde_analysis"),
+  colorProfile: jsonb("color_profile"),
+  textureAnalysis: jsonb("texture_analysis"),
+  symmetryAnalysis: jsonb("symmetry_analysis"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

@@ -21,11 +21,11 @@ router.post("/analysis/upload", async (req, res) => {
   }
   const { imageBase64, bodyPart, mimeType } = parsed.data;
 
-  const systemPrompt = `You are MedVision AI, an advanced medical image analysis assistant specializing in dermatology, ophthalmology, and dental conditions. Your task is to analyze the provided medical image and return structured JSON with detailed findings.
+  const systemPrompt = `You are MedVision AI, an advanced medical image analysis system combining multiple clinical analysis techniques. Analyze the provided image using ALL of the following techniques and return structured JSON.
 
-IMPORTANT: This is for educational and preliminary screening purposes only. Always recommend professional medical consultation.
+IMPORTANT: Educational and preliminary screening purposes only. Always recommend professional medical consultation.
 
-Analyze the image and return ONLY a valid JSON object with this exact structure:
+Return ONLY a valid JSON object with this EXACT structure (no markdown, no explanation outside the JSON):
 {
   "conditions": [
     {
@@ -49,15 +49,81 @@ Analyze the image and return ONLY a valid JSON object with this exact structure:
   ],
   "overallRisk": "medium",
   "summary": "Brief 1-2 sentence summary",
-  "detailedExplanation": "Comprehensive multi-paragraph explanation covering morphology, differential diagnoses, pathophysiology, and clinical significance",
-  "actionableSteps": ["Step 1", "Step 2", "Step 3"]
+  "detailedExplanation": "Comprehensive multi-paragraph explanation covering morphology, differential diagnoses, pathophysiology, and clinical significance (minimum 3 paragraphs)",
+  "actionableSteps": ["Step 1", "Step 2", "Step 3"],
+
+  "abcdeAnalysis": {
+    "asymmetry": {
+      "score": 6.5,
+      "description": "The lesion shows moderate asymmetry when divided along both axes"
+    },
+    "border": {
+      "score": 7.0,
+      "description": "Irregular, notched borders with poorly defined margins"
+    },
+    "color": {
+      "score": 5.0,
+      "description": "Multiple shades present including brown, dark brown, and areas of pink",
+      "colorsPresent": ["brown", "dark brown", "pink", "black speckles"]
+    },
+    "diameter": {
+      "estimatedMm": 8.5,
+      "description": "Estimated diameter exceeds the 6mm clinical threshold",
+      "concerningSize": true
+    },
+    "evolution": {
+      "riskIndicators": ["irregular surface texture", "color heterogeneity", "asymmetric growth pattern"],
+      "description": "Visual features suggest possible recent changes in morphology"
+    },
+    "totalScore": 27.5,
+    "interpretation": "Elevated ABCDE score indicating high clinical concern — immediate dermatological evaluation recommended"
+  },
+
+  "colorProfile": {
+    "dominantColors": [
+      {
+        "color": "dark brown",
+        "hexApprox": "#6B4226",
+        "percentage": 42.0,
+        "clinicalMeaning": "Indicates melanin concentration or pigmented tissue — commonly seen in nevi and melanoma"
+      },
+      {
+        "color": "pink",
+        "hexApprox": "#F4A5B0",
+        "percentage": 28.0,
+        "clinicalMeaning": "Suggests vascular component or inflammatory response — may indicate active tissue changes"
+      }
+    ],
+    "uniformity": 35.0,
+    "clinicalColorSummary": "Non-uniform color distribution with multiple distinct zones is a clinical concern"
+  },
+
+  "textureAnalysis": {
+    "primaryTexture": "rough",
+    "roughnessScore": 68.0,
+    "surfaceFeatures": ["raised border", "central depression", "satellite lesions", "surface scaling"],
+    "clinicalInterpretation": "Rough, irregular surface texture with satellite lesions raises concern for active pathological process"
+  },
+
+  "symmetryAnalysis": {
+    "horizontalSymmetry": 38.0,
+    "verticalSymmetry": 42.0,
+    "overallSymmetry": 40.0,
+    "interpretation": "Significant asymmetry detected on both axes — this is a clinically meaningful finding requiring evaluation",
+    "isConcerning": true
+  }
 }
 
-For severity and overallRisk, use: "none", "low", "medium", "high", or "critical"
-List up to 5 conditions ordered by confidence.
-List up to 8 heatmap regions pointing to areas of concern.
-Coordinates are fractions (0-1) of image dimensions.
-The detailedExplanation should be at least 3 paragraphs covering: visual findings, differential diagnosis, and clinical guidance.`;
+RULES:
+- severity and overallRisk: use only "none", "low", "medium", "high", or "critical"
+- List up to 5 conditions ordered by confidence
+- List up to 8 heatmap regions pointing to areas of concern (coordinates as fractions 0-1)
+- ABCDE scores: asymmetry 0-10, border 0-10, color 0-10, diameter estimated from visual cues, evolution from visual features
+- totalScore is sum of A+B+C+D(0-10)+E(0-10) where D and E are scored 0-10 each
+- colorProfile: list 3-6 dominant colors with realistic hex approximations
+- textureAnalysis: primaryTexture is one of: smooth, rough, scaly, nodular, ulcerated, vesicular, papular, plaquelike, crusted, warty
+- symmetryAnalysis: scores 0-100 where 100 = perfect symmetry
+- ALL analysis techniques are required in the response even if confidence is limited`;
 
   try {
     const response = await openai.chat.completions.create({
@@ -73,7 +139,7 @@ The detailedExplanation should be at least 3 paragraphs covering: visual finding
           content: [
             {
               type: "text",
-              text: `Please analyze this ${bodyPart} image and provide a detailed medical assessment.`,
+              text: `Please perform a comprehensive multi-technique analysis of this ${bodyPart} image. Apply all 5 analysis techniques: Condition Detection, ABCDE Dermoscopy Analysis, Color Profiling, Texture Analysis, and Symmetry Analysis.`,
             },
             {
               type: "image_url",
@@ -100,10 +166,27 @@ The detailedExplanation should be at least 3 paragraphs covering: visual finding
     const convTitle = `${bodyPart} analysis - ${new Date().toLocaleDateString()}`;
     const [conv] = await db.insert(conversations).values({ title: convTitle }).returning();
 
-    const contextMsg = `I have just analyzed a ${bodyPart} image. Here is my assessment:\n\nSummary: ${aiResult.summary}\n\nDetailed findings: ${aiResult.detailedExplanation}\n\nConditions found: ${(aiResult.conditions || []).map((c: { name: string; confidence: number; severity: string }) => `${c.name} (${c.confidence}% confidence, ${c.severity} severity)`).join(", ")}\n\nPlease feel free to ask me any questions about this analysis.`;
+    const abcdeStr = aiResult.abcdeAnalysis
+      ? `ABCDE Score: ${aiResult.abcdeAnalysis.totalScore}/50 — ${aiResult.abcdeAnalysis.interpretation}`
+      : "";
+    const colorStr = aiResult.colorProfile
+      ? `Color Profile: ${(aiResult.colorProfile.dominantColors || []).map((c: { color: string; percentage: number }) => `${c.color} (${c.percentage}%)`).join(", ")}. Uniformity: ${aiResult.colorProfile.uniformity}%.`
+      : "";
+    const textureStr = aiResult.textureAnalysis
+      ? `Texture: ${aiResult.textureAnalysis.primaryTexture} (roughness ${aiResult.textureAnalysis.roughnessScore}/100). Features: ${(aiResult.textureAnalysis.surfaceFeatures || []).join(", ")}.`
+      : "";
+    const symmetryStr = aiResult.symmetryAnalysis
+      ? `Symmetry: ${aiResult.symmetryAnalysis.overallSymmetry}/100 overall (H: ${aiResult.symmetryAnalysis.horizontalSymmetry}, V: ${aiResult.symmetryAnalysis.verticalSymmetry}).`
+      : "";
+
+    const contextMsg = `I have completed a comprehensive multi-technique analysis of your ${bodyPart} image. Here is my full assessment:\n\nSummary: ${aiResult.summary}\n\nDetailed findings: ${aiResult.detailedExplanation}\n\nConditions detected: ${(aiResult.conditions || []).map((c: { name: string; confidence: number; severity: string }) => `${c.name} (${c.confidence}% confidence, ${c.severity} severity)`).join(", ")}\n\n${abcdeStr}\n${colorStr}\n${textureStr}\n${symmetryStr}\n\nPlease ask me any questions about this analysis.`;
 
     await db.insert(messages).values([
-      { conversationId: conv.id, role: "system", content: `You are MedVision AI, a helpful medical image analysis assistant. You have just analyzed a ${bodyPart} image and provided findings. Answer the user's questions about the analysis with clarity and empathy. Always recommend professional medical consultation for diagnosis and treatment.` },
+      {
+        conversationId: conv.id,
+        role: "system",
+        content: `You are MedVision AI, a helpful medical image analysis assistant. You have just analyzed a ${bodyPart} image using 5 advanced techniques: condition detection, ABCDE dermoscopy analysis, color profiling, texture analysis, and symmetry analysis. Answer the user's questions about the analysis with clarity and empathy. Always recommend professional medical consultation for diagnosis and treatment. Never diagnose — always say this is for educational purposes.`,
+      },
       { conversationId: conv.id, role: "assistant", content: contextMsg },
     ]);
 
@@ -117,6 +200,10 @@ The detailedExplanation should be at least 3 paragraphs covering: visual finding
       heatmapRegions: aiResult.heatmapRegions || [],
       actionableSteps: aiResult.actionableSteps || [],
       conversationId: conv.id,
+      abcdeAnalysis: aiResult.abcdeAnalysis || null,
+      colorProfile: aiResult.colorProfile || null,
+      textureAnalysis: aiResult.textureAnalysis || null,
+      symmetryAnalysis: aiResult.symmetryAnalysis || null,
     }).returning();
 
     const topCondition = (aiResult.conditions?.[0] as { name?: string } | undefined)?.name ?? null;
@@ -132,6 +219,10 @@ The detailedExplanation should be at least 3 paragraphs covering: visual finding
       actionableSteps: analysis.actionableSteps,
       imageBase64: analysis.imageBase64,
       conversationId: analysis.conversationId,
+      abcdeAnalysis: analysis.abcdeAnalysis,
+      colorProfile: analysis.colorProfile,
+      textureAnalysis: analysis.textureAnalysis,
+      symmetryAnalysis: analysis.symmetryAnalysis,
       createdAt: analysis.createdAt.toISOString(),
       topCondition,
     });
@@ -216,6 +307,10 @@ router.get("/analysis/:id", async (req, res) => {
     actionableSteps: row.actionableSteps,
     imageBase64: row.imageBase64,
     conversationId: row.conversationId,
+    abcdeAnalysis: row.abcdeAnalysis,
+    colorProfile: row.colorProfile,
+    textureAnalysis: row.textureAnalysis,
+    symmetryAnalysis: row.symmetryAnalysis,
     createdAt: row.createdAt.toISOString(),
   });
 });
