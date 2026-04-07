@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "vTEHouJnuuvPa4erZEjsr"
+uri = "file://project-structure.txt"
+type = "text"
+title = "MedVision AI — Project File Structure"
